@@ -1,0 +1,50 @@
+# Daily cards
+
+A finite reading feed to replace scrolling. 12 cards per session, then done. Every card is text from a named source; nothing is AI-written.
+
+## Sources
+
+| Section | Source | Shown as |
+|---|---|---|
+| Fawaid | al-Fawaid, al-Wabil as-Sayyib (Ibn al-Qayyim); Sayd al-Khatir (Ibn al-Jawzi) — OpenITI | Full Arabic text |
+| Salaf | Siyar A'lam an-Nubala' (adh-Dhahabi) — OpenITI | Excerpts: chain-heavy paragraphs skipped, up to 6 parts per biography |
+| Hadith | Sahih al-Bukhari, Sahih Muslim, al-Arba'un an-Nawawiyya — fawazahmed0/hadith-api | Full Arabic text, complete-chain narrations only, link to sunnah.com |
+| Discipline | Meditations, Enchiridion, Seneca's Dialogues — Standard Ebooks | Full text |
+| Stories | Chekhov, O. Henry — Standard Ebooks | Serialised in parts |
+| Business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | Link cards → Read later |
+| History & science | Wikipedia featured article of the day | Summary text, CC BY-SA |
+
+## Setup (GitHub Pages, free)
+
+1. Create a **private or public** repo, push this folder to `main`.
+2. Settings → Pages → Source: **GitHub Actions**.
+3. Actions → "Nightly links and deploy" → Run workflow.
+4. Open the Pages URL on your phone → Share → **Add to Home Screen**.
+
+Runs nightly at 04:17 Saudi time: pulls new videos/articles into `app/data/links.json` and redeploys.
+
+## Adding link sources
+
+Edit `scripts/feeds.json`:
+
+```json
+"youtube": [{"handle": "@ChannelHandle", "name": "Display name", "cat": "training"}],
+"rss":     [{"url": "https://example.com/feed.xml", "name": "Site", "cat": "business"}]
+```
+
+Categories: `business`, `training`, `history`. Check the Actions log after the first run: an unresolved handle is logged as `could not resolve`.
+
+## Rebuilding the book cards
+
+```bash
+# fetch sources (OpenITI, hadith-api, Standard Ebooks) into src/, then:
+python scripts/build_cards.py src app
+```
+
+Splitting is rule-based: section headings, biography markers, paragraphs, ~110 words per Arabic card, ~190 per English card. Cleanup removes only markup, page markers and footnote numbers.
+
+## Notes
+
+- Progress, saved words and read-later live in the phone browser's local storage. Clearing site data resets them.
+- Tap any Arabic word: save it or look it up on Almaany / Wiktionary.
+- More / Less on a card shifts that section's share of future sessions. Mix tab toggles sources.

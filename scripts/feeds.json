@@ -1,0 +1,9 @@
+{
+  "youtube": [
+    {"handle": "@AlexHormozi", "name": "Alex Hormozi", "cat": "business"},
+    {"handle": "@SchoolofHardKnocks", "name": "School of Hard Knocks", "cat": "business"}
+  ],
+  "rss": [],
+  "wikipedia_featured": true,
+  "keep_per_source": 15
+}

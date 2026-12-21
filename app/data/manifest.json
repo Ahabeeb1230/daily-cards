@@ -1,0 +1,140 @@
+{
+ "built": "2026-12-20",
+ "sources": [
+  {
+   "cat": "fawaid",
+   "lang": "ar",
+   "title": "الفوائد",
+   "author": "ابن قيم الجوزية (ت ٧٥١هـ)",
+   "url": "https://shamela.ws/book/6832",
+   "src": "OpenITI · Shamela 6832",
+   "id": "fawaid",
+   "count": 448,
+   "shards": 2
+  },
+  {
+   "cat": "fawaid",
+   "lang": "ar",
+   "title": "صيد الخاطر",
+   "author": "ابن الجوزي (ت ٥٩٧هـ)",
+   "url": "https://shamela.ws/book/12028",
+   "src": "OpenITI · Shamela 12028",
+   "id": "sayd",
+   "count": 911,
+   "shards": 4
+  },
+  {
+   "cat": "fawaid",
+   "lang": "ar",
+   "title": "الوابل الصيب من الكلم الطيب",
+   "author": "ابن قيم الجوزية (ت ٧٥١هـ)",
+   "url": "https://shamela.ws/book/216",
+   "src": "OpenITI · Shamela 216",
+   "id": "wabil",
+   "count": 391,
+   "shards": 2
+  },
+  {
+   "cat": "salaf",
+   "lang": "ar",
+   "title": "سير أعلام النبلاء",
+   "author": "الذهبي (ت ٧٤٨هـ)",
+   "url": "https://shamela.ws/book/10906",
+   "src": "OpenITI · JK000151",
+   "note": "Excerpts: narration chains skipped, up to 6 parts per biography",
+   "id": "siyar",
+   "count": 5815,
+   "shards": 24
+  },
+  {
+   "cat": "hadith",
+   "lang": "ar",
+   "title": "الأربعون النووية",
+   "author": "النووي (ت ٦٧٦هـ)",
+   "url": "https://sunnah.com/nawawi40",
+   "src": "fawazahmed0/hadith-api",
+   "id": "nawawi",
+   "count": 44,
+   "shards": 1
+  },
+  {
+   "cat": "hadith",
+   "lang": "ar",
+   "title": "صحيح البخاري",
+   "author": "البخاري (ت ٢٥٦هـ)",
+   "url": "https://sunnah.com/bukhari",
+   "src": "fawazahmed0/hadith-api",
+   "grade": "صحيح",
+   "id": "bukhari",
+   "count": 4711,
+   "shards": 19
+  },
+  {
+   "cat": "hadith",
+   "lang": "ar",
+   "title": "صحيح مسلم",
+   "author": "مسلم (ت ٢٦١هـ)",
+   "url": "https://sunnah.com/muslim",
+   "src": "fawazahmed0/hadith-api",
+   "grade": "صحيح",
+   "id": "muslim",
+   "count": 2666,
+   "shards": 11
+  },
+  {
+   "cat": "stories",
+   "lang": "en",
+   "title": "Short Fiction",
+   "author": "Anton Chekhov (tr. Constance Garnett)",
+   "url": "https://standardebooks.org/ebooks/anton-chekhov/short-fiction/constance-garnett",
+   "src": "Standard Ebooks · public domain",
+   "id": "chekhov",
+   "count": 3934,
+   "shards": 16
+  },
+  {
+   "cat": "stories",
+   "lang": "en",
+   "title": "Short Fiction",
+   "author": "O. Henry",
+   "url": "https://standardebooks.org/ebooks/o-henry/short-fiction",
+   "src": "Standard Ebooks · public domain",
+   "id": "ohenry",
+   "count": 4271,
+   "shards": 18
+  },
+  {
+   "cat": "discipline",
+   "lang": "en",
+   "title": "Meditations",
+   "author": "Marcus Aurelius (tr. George Long)",
+   "url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long",
+   "src": "Standard Ebooks · public domain",
+   "id": "meditations",
+   "count": 545,
+   "shards": 3
+  },
+  {
+   "cat": "discipline",
+   "lang": "en",
+   "title": "The Enchiridion",
+   "author": "Epictetus (tr. George Long)",
+   "url": "https://standardebooks.org/ebooks/epictetus/short-works/george-long",
+   "src": "Standard Ebooks · public domain",
+   "id": "enchiridion",
+   "count": 64,
+   "shards": 1
+  },
+  {
+   "cat": "discipline",
+   "lang": "en",
+   "title": "Dialogues",
+   "author": "Seneca (tr. Aubrey Stewart)",
+   "url": "https://standardebooks.org/ebooks/seneca/dialogues/aubrey-stewart",
+   "src": "Standard Ebooks · public domain",
+   "id": "seneca",
+   "count": 509,
+   "shards": 3
+  }
+ ]
+}
