@@ -8,9 +8,9 @@ A finite reading feed to replace scrolling. 12 cards per session, then done. Eve
 |---|---|---|
 | Fawaid | al-Fawaid, al-Wabil as-Sayyib (Ibn al-Qayyim); Sayd al-Khatir (Ibn al-Jawzi) — OpenITI | Full Arabic text |
 | Salaf | Siyar A'lam an-Nubala' (adh-Dhahabi) — OpenITI | Excerpts: chain-heavy paragraphs skipped, up to 6 parts per biography |
-| Hadith | Sahih al-Bukhari, Sahih Muslim, al-Arba'un an-Nawawiyya — fawazahmed0/hadith-api | Full Arabic text, complete-chain narrations only, link to sunnah.com |
+| Hadith | Sahih al-Bukhari, Sahih Muslim, al-Arba'un an-Nawawiyya — fawazahmed0/hadith-api | Full Arabic text, complete-chain narrations only, link to sunnah.com, tap to reveal a real named-translator English translation |
 | Discipline | Meditations, Enchiridion, Seneca's Dialogues — Standard Ebooks | Full text |
-| Stories | Chekhov, O. Henry — Standard Ebooks | Serialised in parts |
+| Stories | Chekhov, O. Henry — Standard Ebooks | Serialised in ~500-word parts (never split under ~1000 words); known non-fiction pieces excluded |
 | Business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | Link cards → Read later |
 | History & science | Wikipedia featured article of the day | Summary text, CC BY-SA |
 
@@ -41,7 +41,7 @@ Categories: `business`, `training`, `history`. Check the Actions log after the f
 python scripts/build_cards.py src app
 ```
 
-Splitting is rule-based: section headings, biography markers, paragraphs, ~110 words per Arabic card, ~190 per English card. Cleanup removes only markup, page markers and footnote numbers.
+Splitting is rule-based: section headings, biography markers, paragraphs, ~110 words per Arabic card, ~190 per English card, ~500 per fiction card (never split under ~1000 words total). Cleanup removes only markup, page markers and footnote numbers.
 
 ## Notes
 

@@ -26,8 +26,11 @@ def split_long(p, mx):
         else: out.append(" ".join(cur))
     return out
 
-def chunk(paras, target, mx):
-    """Group paragraphs into parts of roughly `target` words, never above `mx`."""
+def chunk(paras, target, mx, whole_under=None):
+    """Group paragraphs into parts of roughly `target` words, never above `mx`.
+    If whole_under is set and the whole text is shorter than it, don't split at all."""
+    if whole_under and sum(map(words, paras)) < whole_under:
+        return [paras]
     pieces = [x for p in paras for x in split_long(p, mx)]
     parts, cur, n = [], [], 0
     for p in pieces:
@@ -41,18 +44,20 @@ def chunk(paras, target, mx):
         else: parts.append(cur)
     return parts
 
-def emit(sid, meta, items, shuffle=False):
+def emit(sid, meta, items, shuffle=False, target=None, mx=None, whole_under=None):
     """items: list of dicts {t, paras, r, u}; each becomes 1+ cards (serial parts)."""
     lang = meta["lang"]
-    target, mx = (110, 170) if lang == "ar" else (190, 270)
+    if target is None or mx is None:
+        target, mx = (110, 170) if lang == "ar" else (190, 270)
     cards = []
     for g, it in enumerate(items):
-        parts = chunk(it["paras"], target, mx)
+        parts = chunk(it["paras"], target, mx, whole_under)
         if it.get("maxparts"): parts = parts[: it["maxparts"]]
         for i, p in enumerate(parts):
             c = {"t": it["t"], "p": p, "r": it.get("r", ""), "g": g, "pi": i + 1, "pn": len(parts)}
             if it.get("u"): c["u"] = it["u"]
             if it.get("x"): c["x"] = 1
+            if it.get("e") and i == 0: c["e"] = it["e"]
             cards.append(c)
     if shuffle:
         # shuffle whole groups, keep parts in order
@@ -160,6 +165,13 @@ emit("siyar", dict(cat="salaf", lang="ar", title="سير أعلام النبلا
 H = os.path.join(SRC, "hadith")
 def hadith(book, slug, maxlen=None):
     d = json.load(open(f"{H}/{book}.json"))
+    eng_path = f"{H}/eng-{book}.json"
+    eng_by_n = {}
+    if os.path.exists(eng_path):
+        for h in json.load(open(eng_path))["hadiths"]:
+            n = h.get("arabicnumber") or h["hadithnumber"]
+            t = re.sub(r"\s+", " ", h["text"]).strip()
+            if t: eng_by_n[int(n) if float(n).is_integer() else n] = t
     seen, items = set(), []
     for h in d["hadiths"]:
         t = re.sub(r"\s+", " ", h["text"].replace("\u200f", "")).strip()
@@ -170,11 +182,13 @@ def hadith(book, slug, maxlen=None):
         seen.add(t)
         n = h.get("arabicnumber") or h["hadithnumber"]
         n = int(n) if float(n).is_integer() else n
-        items.append({"t": "", "paras": [t], "r": f"#{n}", "u": f"https://sunnah.com/{slug}:{n}"})
+        it = {"t": "", "paras": [t], "r": f"#{n}", "u": f"https://sunnah.com/{slug}:{n}"}
+        if n in eng_by_n: it["e"] = eng_by_n[n]
+        items.append(it)
     return items
-emit("nawawi", dict(cat="hadith", lang="ar", title="الأربعون النووية", author="النووي (ت ٦٧٦هـ)", url="https://sunnah.com/nawawi40", src="fawazahmed0/hadith-api"), hadith("nawawi", "nawawi40"))
-emit("bukhari", dict(cat="hadith", lang="ar", title="صحيح البخاري", author="البخاري (ت ٢٥٦هـ)", url="https://sunnah.com/bukhari", src="fawazahmed0/hadith-api", grade="صحيح"), hadith("bukhari", "bukhari", 650), shuffle=True)
-emit("muslim", dict(cat="hadith", lang="ar", title="صحيح مسلم", author="مسلم (ت ٢٦١هـ)", url="https://sunnah.com/muslim", src="fawazahmed0/hadith-api", grade="صحيح"), hadith("muslim", "muslim", 650), shuffle=True)
+emit("nawawi", dict(cat="hadith", lang="ar", title="الأربعون النووية", author="النووي (ت ٦٧٦هـ)", url="https://sunnah.com/nawawi40", src="fawazahmed0/hadith-api", etr="eng-nawawi (Unlicense/public domain)"), hadith("nawawi", "nawawi40"))
+emit("bukhari", dict(cat="hadith", lang="ar", title="صحيح البخاري", author="البخاري (ت ٢٥٦هـ)", url="https://sunnah.com/bukhari", src="fawazahmed0/hadith-api", grade="صحيح", etr="Muhsin Khan (eng-bukhari, Unlicense/public domain)"), hadith("bukhari", "bukhari", 650), shuffle=True)
+emit("muslim", dict(cat="hadith", lang="ar", title="صحيح مسلم", author="مسلم (ت ٢٦١هـ)", url="https://sunnah.com/muslim", src="fawazahmed0/hadith-api", grade="صحيح", etr="eng-muslim (Unlicense/public domain)"), hadith("muslim", "muslim", 650), shuffle=True)
 
 # ---------- Standard Ebooks ----------
 NS = {"x": "http://www.w3.org/1999/xhtml"}
@@ -217,10 +231,14 @@ def spine(repo):
         href = {i: h for h, i in re.findall(r'<item[^>]*href="text/([^"]+)"[^>]*id="([^"]+)"', opf)}
     return [href[i] for i in ids if i in href and href[i] not in SKIP]
 
+# Pieces that aren't short stories, checked by hand and excluded (not a story: real-person tribute/obituary).
+NONFICTION_TITLES = {"Bill Nye"}
+
 def stories(repo, author_url):
     items = []
     for f in spine(repo):
         t, paras = xhtml_paras(os.path.join(se_dir(repo), f))
+        if t in NONFICTION_TITLES: continue
         n = sum(map(words, paras))
         if n < 300: continue
         items.append({"t": t, "paras": paras, "n": n, "u": author_url})
@@ -228,10 +246,11 @@ def stories(repo, author_url):
     items.sort(key=lambda x: x["n"] > 4000)  # shorter stories first, stable otherwise
     return items
 
+FICTION_TARGET, FICTION_MX, FICTION_WHOLE = 500, 650, 1000
 emit("chekhov", dict(cat="stories", lang="en", title="Short Fiction", author="Anton Chekhov (tr. Constance Garnett)", url="https://standardebooks.org/ebooks/anton-chekhov/short-fiction/constance-garnett", src="Standard Ebooks · public domain"),
-     stories("anton-chekhov_short-fiction_constance-garnett", None))
+     stories("anton-chekhov_short-fiction_constance-garnett", None), target=FICTION_TARGET, mx=FICTION_MX, whole_under=FICTION_WHOLE)
 emit("ohenry", dict(cat="stories", lang="en", title="Short Fiction", author="O. Henry", url="https://standardebooks.org/ebooks/o-henry/short-fiction", src="Standard Ebooks · public domain"),
-     stories("o-henry_short-fiction", None))
+     stories("o-henry_short-fiction", None), target=FICTION_TARGET, mx=FICTION_MX, whole_under=FICTION_WHOLE)
 
 def meditations():
     repo = "marcus-aurelius_meditations_george-long"; items = []

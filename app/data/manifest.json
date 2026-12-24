@@ -1,5 +1,5 @@
 {
- "built": "2026-12-20",
+ "built": "2026-12-24",
  "sources": [
   {
    "cat": "fawaid",
@@ -53,6 +53,7 @@
    "author": "النووي (ت ٦٧٦هـ)",
    "url": "https://sunnah.com/nawawi40",
    "src": "fawazahmed0/hadith-api",
+   "etr": "eng-nawawi (Unlicense/public domain)",
    "id": "nawawi",
    "count": 44,
    "shards": 1
@@ -65,6 +66,7 @@
    "url": "https://sunnah.com/bukhari",
    "src": "fawazahmed0/hadith-api",
    "grade": "صحيح",
+   "etr": "Muhsin Khan (eng-bukhari, Unlicense/public domain)",
    "id": "bukhari",
    "count": 4711,
    "shards": 19
@@ -77,6 +79,7 @@
    "url": "https://sunnah.com/muslim",
    "src": "fawazahmed0/hadith-api",
    "grade": "صحيح",
+   "etr": "eng-muslim (Unlicense/public domain)",
    "id": "muslim",
    "count": 2666,
    "shards": 11
@@ -89,8 +92,8 @@
    "url": "https://standardebooks.org/ebooks/anton-chekhov/short-fiction/constance-garnett",
    "src": "Standard Ebooks · public domain",
    "id": "chekhov",
-   "count": 3934,
-   "shards": 16
+   "count": 1527,
+   "shards": 7
   },
   {
    "cat": "stories",
@@ -100,8 +103,8 @@
    "url": "https://standardebooks.org/ebooks/o-henry/short-fiction",
    "src": "Standard Ebooks · public domain",
    "id": "ohenry",
-   "count": 4271,
-   "shards": 18
+   "count": 1696,
+   "shards": 7
   },
   {
    "cat": "discipline",

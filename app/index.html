@@ -41,6 +41,8 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .body[lang=ar] p{font:24px/2 Amiri,'Traditional Arabic',serif}
 .body[lang=ar] span{cursor:pointer;border-radius:4px}
 .body[lang=ar] span.sel{background:color-mix(in srgb,var(--cat) 22%,transparent)}
+.tr-toggle{margin-top:14px;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--cat);cursor:pointer}
+.tr-body{border-top:1px dashed var(--line);padding-top:14px}
 .src{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
 .src a{color:var(--cat);font-weight:600}
 .link-card .lk{display:block;margin-top:18px;padding:18px;border-radius:14px;background:var(--soft);text-decoration:none}
@@ -163,9 +165,11 @@ async function render(){
    <h2 lang="${src.lang}" dir="${ar?'rtl':'ltr'}">${esc(title)}</h2>
    ${c.pn>1?`<div class="part">Part ${c.pi} of ${c.pn}${c.x&&c.pi===c.pn?' · excerpt ends':''}</div>`:''}
    <div class="body" lang="${src.lang}" dir="${ar?'rtl':'ltr'}">${c.p.map(p=>`<p>${ar?arWords(p):esc(p)}</p>`).join('')}</div>
-   <div class="src">${src.grade?`<span>${esc(src.grade)}</span>`:''}${c.r?`<span>${esc(c.r)}</span>`:''}<a href="${esc(c.u||src.url)}" target="_blank" rel="noopener">Source</a><span>${esc(src.src)}</span>${src.note?`<span>${esc(src.note)}</span>`:''}</div>
+   ${c.e?`<button class="tr-toggle" id="trToggle">Show English translation</button><div class="body tr-body" id="trBody" hidden lang="en"><p>${esc(c.e)}</p></div>`:''}
+   <div class="src">${src.grade?`<span>${esc(src.grade)}</span>`:''}${c.r?`<span>${esc(c.r)}</span>`:''}<a href="${esc(c.u||src.url)}" target="_blank" rel="noopener">Source</a><span>${esc(src.src)}</span>${src.note?`<span>${esc(src.note)}</span>`:''}${src.etr?`<span>tr. ${esc(src.etr)}</span>`:''}</div>
   </article>`;
   if(ar)main.querySelector('.body').onclick=e=>{const sp=e.target.closest('span');if(sp)wordSheet(sp,src)};
+  const trBtn=$('trToggle');if(trBtn)trBtn.onclick=()=>{const b=$('trBody');const show=b.hidden;b.hidden=!show;trBtn.textContent=show?'Hide English translation':'Show English translation'};
 }
 
 function closeSheet(){$('sheet').hidden=true;document.querySelectorAll('span.sel').forEach(x=>x.classList.remove('sel'))}
