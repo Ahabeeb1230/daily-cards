@@ -138,6 +138,40 @@
    "id": "seneca",
    "count": 509,
    "shards": 3
+  },
+  {
+   "cat": "history",
+   "lang": "en",
+   "title": "The Story of Mankind",
+   "author": "Hendrik van Loon",
+   "url": "https://www.gutenberg.org/ebooks/46399",
+   "src": "Project Gutenberg · public domain",
+   "id": "vanloon",
+   "count": 226,
+   "shards": 1
+  },
+  {
+   "cat": "history",
+   "lang": "en",
+   "title": "The Travels of Ibn Battuta (selections)",
+   "author": "Ibn Battuta (tr. Samuel Lee, 1829)",
+   "url": "https://franpritchett.com/00generallinks/ibnbatuta/index.html",
+   "src": "Fran Pritchett transcription of Lee's 1829 public-domain translation",
+   "note": "Abridged selections, not the complete travels; bracketed place-name glosses are the transcriber's, not Ibn Battuta's",
+   "id": "ibnbattuta",
+   "count": 61,
+   "shards": 1
+  },
+  {
+   "cat": "puzzles",
+   "lang": "en",
+   "title": "Amusements in Mathematics",
+   "author": "Henry Dudeney",
+   "url": "https://www.gutenberg.org/ebooks/16713",
+   "src": "Project Gutenberg · public domain",
+   "id": "dudeney",
+   "count": 189,
+   "shards": 1
   }
  ]
 }

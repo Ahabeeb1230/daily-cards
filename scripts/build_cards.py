@@ -58,6 +58,7 @@ def emit(sid, meta, items, shuffle=False, target=None, mx=None, whole_under=None
             if it.get("u"): c["u"] = it["u"]
             if it.get("x"): c["x"] = 1
             if it.get("e") and i == 0: c["e"] = it["e"]
+            if it.get("a") and i == 0: c["a"] = it["a"]
             cards.append(c)
     if shuffle:
         # shuffle whole groups, keep parts in order
@@ -281,6 +282,134 @@ def seneca():
         items.append({"t": t, "paras": paras})
     return items
 emit("seneca", dict(cat="discipline", lang="en", title="Dialogues", author="Seneca (tr. Aubrey Stewart)", url="https://standardebooks.org/ebooks/seneca/dialogues/aubrey-stewart", src="Standard Ebooks · public domain"), seneca())
+
+# ---------- History: narrative books ----------
+def van_loon():
+    """Split by locating each table-of-contents chapter title in the body text
+    (illustration markers stripped first so wrapped titles rejoin)."""
+    H2 = os.path.join(SRC, "history")
+    txt = open(f"{H2}/vanloon.txt", encoding="utf-8").read()
+    toc = txt[txt.index("CONTENTS"):txt.index("LIST OF HALF TONE PICTURES")]
+    entries, cur = [], None
+    for l in toc.split("\n"):
+        m = re.match(r"\s*(\d+)\.\s+(.*)", l)
+        if m:
+            if cur: entries.append(cur)
+            cur = m.group(2)
+        elif cur is not None and l.strip() and not re.match(r"^\s*PAGE\s*$", l):
+            s = re.sub(r"\s+\d+\s*$", "", l.strip())
+            if s: cur += " " + s
+    if cur: entries.append(cur)
+    entries = [re.sub(r"\s+\d+$", "", e).strip() for e in entries]
+    cut = next(i for i, e in enumerate(entries) if e.startswith("The Great War"))
+    n_chapters = cut + 1
+
+    body = txt[txt.index("THE SETTING OF THE STAGE"):]
+    body = body[:body.find("*** END OF")]
+    body = re.sub(r"\[Illustration[^\]]*\]", " ", body, flags=re.S)
+    lines = body.split("\n")
+    EXCLUDE = {"CONTENTS", "FOREWORD", "INDEX", "LIST OF HALF TONE PICTURES",
+               "LIST OF PICTURES AND ANIMATED MAPS", "ÆSCULAPIUS CULTELLUS."}
+    def is_heading(l):
+        s = l.strip()
+        if not s or len(s) < 4 or len(s) > 200: return False
+        if not re.fullmatch(r"[A-Z0-9ÆŒ' ,.\-]+", s): return False
+        return sum(c.isalpha() for c in s) >= 4
+    chapters, cur_c, i, n = [], None, 0, len(lines)
+    while i < n:
+        if is_heading(lines[i]):
+            title_lines, j = [lines[i].strip()], i + 1
+            while j < n and is_heading(lines[j]): title_lines.append(lines[j].strip()); j += 1
+            title = " ".join(title_lines)
+            if title not in EXCLUDE:
+                cur_c = {"t": title, "paras": []}; chapters.append(cur_c); i = j; continue
+        if cur_c is not None and lines[i].strip():
+            cur_c["paras"].append(lines[i].strip())
+        i += 1
+    real = [c for c in chapters if sum(map(words, c["paras"])) >= 200][:n_chapters]
+    for c in real:
+        text = " ".join(c["paras"])
+        text = re.sub(r"\s+", " ", text)
+        # re-join into paragraph-ish chunks (blank-line breaks were lost above); split back on sentence runs of ~3-6 sentences
+        sents = re.split(r"(?<=[.!?]) ", text)
+        paras, cur_p, cnt = [], [], 0
+        for s in sents:
+            cur_p.append(s); cnt += 1
+            if cnt >= 5: paras.append(" ".join(cur_p)); cur_p, cnt = [], 0
+        if cur_p: paras.append(" ".join(cur_p))
+        c["paras"] = paras
+        SMALL = {"a","an","the","of","in","and","to","for","with","from","on","at","or","but","by"}
+        w2 = c["t"].title().split()
+        out = [w2[0]] + [w if w.lower() not in SMALL else w.lower() for w in w2[1:]]
+        for k in range(1, len(out)):
+            if out[k-1].endswith("."): out[k] = out[k][:1].upper() + out[k][1:]
+        c["t"] = re.sub(r"(\d)(St|Nd|Rd|Th)\b", lambda m: m.group(1)+m.group(2).lower(), " ".join(out))
+    return real
+emit("vanloon", dict(cat="history", lang="en", title="The Story of Mankind", author="Hendrik van Loon",
+     url="https://www.gutenberg.org/ebooks/46399", src="Project Gutenberg · public domain"),
+     van_loon(), target=FICTION_TARGET, mx=FICTION_MX, whole_under=FICTION_WHOLE)
+
+def ibn_battuta():
+    H2 = os.path.join(SRC, "history", "ibnbattuta")
+    CHAPTERS = [
+        ("01earlytravels", "Early Travels"), ("02tartary", "Tartary and Central Asia"),
+        ("03india", "The Indus and Sind"), ("04sultanate", "The Sultanate of Delhi"),
+        ("05delhi", "The Court of Delhi"), ("06china", "The Embassy to China"),
+        ("07china2", "The Return from China"), ("08maldives", "The Maldive Islands"),
+        ("09ceylon", "Ceylon"), ("10bengal", "Bengal"),
+    ]
+    def clean(c):
+        c = re.sub(r"<[^>]+>", "", c)
+        c = __import__("html").unescape(c)
+        return re.sub(r"\s+", " ", c).strip()
+    items = []
+    for fn, title in CHAPTERS:
+        raw = open(f"{H2}/{fn}.html", encoding="utf-8", errors="replace").read()
+        b = raw.find("<body"); b = raw.find(">", b) + 1
+        paras = [clean(p) for p in raw[b:].split("<p>")]
+        paras = [p for p in paras if words(p) >= 4]
+        if paras: items.append({"t": title, "paras": paras})
+    return items
+emit("ibnbattuta", dict(cat="history", lang="en", title="The Travels of Ibn Battuta (selections)", author="Ibn Battuta (tr. Samuel Lee, 1829)",
+     url="https://franpritchett.com/00generallinks/ibnbatuta/index.html", src="Fran Pritchett transcription of Lee's 1829 public-domain translation",
+     note="Abridged selections, not the complete travels; bracketed place-name glosses are the transcriber's, not Ibn Battuta's"),
+     ibn_battuta(), target=FICTION_TARGET, mx=FICTION_MX, whole_under=FICTION_WHOLE)
+
+# ---------- Puzzles ----------
+PUZZLE_HEAD = re.compile(r"^(\d+)\.--(.+?)\.?\s*$")
+def puzzle_sections(t):
+    out, cur_num, cur_title, buf = {}, None, None, []
+    for l in t.split("\n"):
+        m = PUZZLE_HEAD.match(l.strip())
+        if m:
+            if cur_num is not None: out[cur_num] = (cur_title, "\n".join(buf).strip())
+            cur_num, cur_title, buf = int(m.group(1)), m.group(2).strip().rstrip("."), []
+        else:
+            buf.append(l)
+    if cur_num is not None: out[cur_num] = (cur_title, "\n".join(buf).strip())
+    return out
+
+VISUAL = re.compile(r"\bdiagram|\bfigure\b|\billustration\b|\bboard shown|\bthe accompanying|\bshown in the sketch|\bsquares? below|\bas depicted", re.I)
+def dudeney():
+    txt = open(os.path.join(SRC, "puzzles", "dudeney.txt"), encoding="utf-8").read()
+    sol_idx = txt.index("\nSOLUTIONS.\n")
+    ptxt, stxt = txt[:sol_idx], txt[sol_idx:]
+    end = stxt.find("*** END OF")
+    if end > 0: stxt = stxt[:end]
+    puzzles, solutions = puzzle_sections(ptxt), puzzle_sections(stxt)
+    items = []
+    for n in sorted(set(puzzles) & set(solutions)):
+        title, q = puzzles[n]
+        if VISUAL.search(q): continue  # needs a diagram we don't have
+        a = re.sub(r"\s+", " ", solutions[n][1]).strip()
+        if not a: continue
+        q = re.sub(r"\s+", " ", q).strip()
+        title = title.title()
+        items.append({"t": title, "paras": [q], "r": f"#{n}", "a": a})
+    return items
+emit("dudeney", dict(cat="puzzles", lang="en", title="Amusements in Mathematics", author="Henry Dudeney",
+     url="https://www.gutenberg.org/ebooks/16713", src="Project Gutenberg · public domain"),
+     dudeney(), target=99999, mx=99999)  # never split a puzzle mid-way
 
 json.dump({"built": __import__("datetime").date.today().isoformat(), "sources": manifest},
           open(os.path.join(DATA, "manifest.json"), "w"), ensure_ascii=False, indent=1)

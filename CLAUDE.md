@@ -26,7 +26,7 @@ scripts/
 Repo is PUBLIC (free Actions minutes and Pages). Nothing private lives in it; reading progress is in the phone's localStorage.
 
 ## Card format (data/<id>-<n>.json)
-`{"t": title, "p": [paragraphs], "r": "location/ref", "u": optional link, "g": group index, "pi": part, "pn": parts, "x": 1 if excerpt, "e": optional real verbatim English translation (tap "Show English translation" to reveal; hadith only, from a named translator, never AI-generated)}`
+`{"t": title, "p": [paragraphs], "r": "location/ref", "u": optional link, "g": group index, "pi": part, "pn": parts, "x": 1 if excerpt, "e": optional real verbatim English translation (tap "Show English translation" to reveal; hadith only, from a named translator, never AI-generated), "a": optional answer (tap "Show answer" to reveal; puzzles only, from the same book's own answer key, never AI-generated)}`
 Long items are split into parts (Arabic ≈110 words, English ≈190 per card, fiction ≈500 words/card and never split at all under ~1000 words total) and read as a serial; progress per source is `S.pos[id]` in localStorage key `dc`.
 Arabic cards (any `lang: "ar"` source) already support tap-a-word → save it or look it up (Almaany/Wiktionary) — see `wordSheet()` in index.html. No full translation exists or is added for fawaid/sayd/wabil/siyar (checked: no free/public-domain English edition of these books exists anywhere, including Shamela — all English editions are modern copyrighted commercial translations), so word-lookup is the only reading aid for those. Hadith (bukhari/muslim/nawawi) does have a real public-domain English translation (fawazahmed0/hadith-api eng-* editions, Unlicense), so those cards additionally carry a full `"e"` field.
 
@@ -34,7 +34,7 @@ Arabic cards (any `lang: "ar"` source) already support tap-a-word → save it or
 `{"t","u","src","cat","d"(date),"x"(description)}`; Wikipedia items also carry `"p"` (paragraphs) and `"lic"`.
 
 ## Categories (CAT in index.html: name, colour, base weight)
-fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · business 1 · training 1
+fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · business 1 · training 1 · puzzles 1
 
 ## Current sources
 | id | Category | Source | Upstream |
@@ -46,6 +46,9 @@ fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · bus
 | bukhari, muslim, nawawi | hadith | Sahih al-Bukhari, Sahih Muslim, 40 Nawawi | github.com/fawazahmed0/hadith-api editions/ara-*.min.json (only full-isnad narrations that mention the Prophet ﷺ) + editions/eng-*.min.json (named-translator English, e.g. Muhsin Khan for Bukhari; Unlicense/public domain) matched by arabicnumber, stored as card field `"e"` |
 | meditations, enchiridion, seneca | discipline | Marcus Aurelius, Epictetus, Seneca's Dialogues | Standard Ebooks repos (public domain) |
 | chekhov, ohenry | stories | Chekhov, O. Henry short fiction | Standard Ebooks repos |
+| vanloon | history | The Story of Mankind, Hendrik van Loon | Project Gutenberg #46399 (public domain); chapters located by matching the book's own table of contents against the body text |
+| ibnbattuta | history | The Travels of Ibn Battuta (selections), tr. Samuel Lee 1829 | franpritchett.com transcription of Lee's public-domain translation; abridged selections only, not the complete travels; bracketed place-name glosses are the transcriber's |
+| dudeney | puzzles | Amusements in Mathematics, Henry Dudeney | Project Gutenberg #16713 (public domain); each card is one puzzle with its own real answer (field `"a"`) from the book's own solutions section; puzzles needing a diagram/figure are excluded (text-only cards) |
 | links | business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | feeds.json |
 | links | history | Wikipedia featured article of the day | Wikimedia feed API, CC BY-SA |
 
@@ -56,8 +59,9 @@ Wanted but not yet added: training (lifting, MMA, BJJ) sources — ask the owner
 ## How to make common changes
 - **Add/remove a YouTube channel or RSS feed**: edit `scripts/feeds.json` (`youtube: [{handle, name, cat}]`, `rss: [{url, name, cat}]`), commit, push, run the workflow. Check the Actions log for "could not resolve".
 - **Add a book**: fetch the text into `src/` (gitignored), add an `emit(...)` call in `build_cards.py` with a splitting rule, run `python scripts/build_cards.py src app`, spot-check a few cards, commit `app/data`. Arabic texts from OpenITI: `https://raw.githubusercontent.com/OpenITI/<century>AH/master/data/<author>/<book>/<file>-ara1`. English: clone `https://github.com/standardebooks/<repo>`.
-- **Rebuild everything from scratch**: download the files in the table into `src/ara/{fawaid,sayd,wabil,siyar}.txt`, `src/hadith/{bukhari,muslim,nawawi}.json` + `src/hadith/eng-{bukhari,muslim,nawawi}.json`, `src/se/<standard-ebooks-repo>/`, then run the build script. Shard order is fixed (seeded shuffles), so the phone's progress stays valid as long as a source's cards don't change; if they do, warn the owner that progress for that source resets.
+- **Rebuild everything from scratch**: download the files in the table into `src/ara/{fawaid,sayd,wabil,siyar}.txt`, `src/hadith/{bukhari,muslim,nawawi}.json` + `src/hadith/eng-{bukhari,muslim,nawawi}.json`, `src/se/<standard-ebooks-repo>/`, `src/history/vanloon.txt` (Gutenberg #46399 plain text), `src/history/ibnbattuta/*.html` (the 10 chapter pages from franpritchett.com), `src/puzzles/dudeney.txt` (Gutenberg #16713 plain text), then run the build script. Shard order is fixed (seeded shuffles), so the phone's progress stays valid as long as a source's cards don't change; if they do, warn the owner that progress for that source resets.
 - **Fiction junk filtering**: Standard Ebooks "Short Fiction" collections can include non-fiction pieces (tributes, journalism) alongside real stories. Checked by hand once; current exclude list is `NONFICTION_TITLES` in build_cards.py (currently just O. Henry's "Bill Nye", a eulogy for a real person, not a story). If the owner flags another non-story card, verify its content and add its exact title to that set.
+- **Adding more history books or puzzle books**: same pattern as `van_loon()`/`ibn_battuta()`/`dudeney()` in build_cards.py — only public-domain or openly-licensed sources, never AI-generated summaries or AI-invented puzzles. Puzzles needing a diagram we don't have must stay excluded (see `VISUAL` regex in `dudeney()`); check any new puzzle book for the same issue.
 - **Change session length / mix**: `PER`, `EXTRA` and `CAT` weights at the top of the script in `index.html`. Link cards: at most 2 per session, at positions 5 and 10.
 - **New category**: add it to `CAT` in index.html (name, colour, weight) and use the same key in the builder or feeds.json.
 

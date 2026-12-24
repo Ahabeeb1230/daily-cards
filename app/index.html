@@ -93,7 +93,7 @@ footer .next{margin-left:auto;padding:0 26px;border-radius:12px;background:var(-
 <div class="sheet pad" id="sheet" hidden></div>
 <script>
 {
-const CAT={fawaid:{n:'Fawaid',c:'#1f6f5c',w:3},salaf:{n:'Salaf',c:'#8a4b2a',w:2},hadith:{n:'Hadith',c:'#2c5d8f',w:2},discipline:{n:'Discipline',c:'#3a3f47',w:2},stories:{n:'Stories',c:'#7a3e7a',w:2},history:{n:'History & science',c:'#a2702a',w:1},business:{n:'Business',c:'#b23a3a',w:1},training:{n:'Training',c:'#2f6b3a',w:1}};
+const CAT={fawaid:{n:'Fawaid',c:'#1f6f5c',w:3},salaf:{n:'Salaf',c:'#8a4b2a',w:2},hadith:{n:'Hadith',c:'#2c5d8f',w:2},discipline:{n:'Discipline',c:'#3a3f47',w:2},stories:{n:'Stories',c:'#7a3e7a',w:2},history:{n:'History & science',c:'#a2702a',w:1},business:{n:'Business',c:'#b23a3a',w:1},training:{n:'Training',c:'#2f6b3a',w:1},puzzles:{n:'Puzzles',c:'#4a5fc1',w:1}};
 const PER=12,EXTRA=6;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -166,10 +166,12 @@ async function render(){
    ${c.pn>1?`<div class="part">Part ${c.pi} of ${c.pn}${c.x&&c.pi===c.pn?' · excerpt ends':''}</div>`:''}
    <div class="body" lang="${src.lang}" dir="${ar?'rtl':'ltr'}">${c.p.map(p=>`<p>${ar?arWords(p):esc(p)}</p>`).join('')}</div>
    ${c.e?`<button class="tr-toggle" id="trToggle">Show English translation</button><div class="body tr-body" id="trBody" hidden lang="en"><p>${esc(c.e)}</p></div>`:''}
+   ${c.a?`<button class="tr-toggle" id="trToggle">Show answer</button><div class="body tr-body" id="trBody" hidden><p>${esc(c.a)}</p></div>`:''}
    <div class="src">${src.grade?`<span>${esc(src.grade)}</span>`:''}${c.r?`<span>${esc(c.r)}</span>`:''}<a href="${esc(c.u||src.url)}" target="_blank" rel="noopener">Source</a><span>${esc(src.src)}</span>${src.note?`<span>${esc(src.note)}</span>`:''}${src.etr?`<span>tr. ${esc(src.etr)}</span>`:''}</div>
   </article>`;
   if(ar)main.querySelector('.body').onclick=e=>{const sp=e.target.closest('span');if(sp)wordSheet(sp,src)};
-  const trBtn=$('trToggle');if(trBtn)trBtn.onclick=()=>{const b=$('trBody');const show=b.hidden;b.hidden=!show;trBtn.textContent=show?'Hide English translation':'Show English translation'};
+  const trLabel=c.a?'answer':'English translation';
+  const trBtn=$('trToggle');if(trBtn)trBtn.onclick=()=>{const b=$('trBody');const show=b.hidden;b.hidden=!show;trBtn.textContent=(show?'Hide ':'Show ')+trLabel};
 }
 
 function closeSheet(){$('sheet').hidden=true;document.querySelectorAll('span.sel').forEach(x=>x.classList.remove('sel'))}

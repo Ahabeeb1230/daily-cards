@@ -12,7 +12,8 @@ A finite reading feed to replace scrolling. 12 cards per session, then done. Eve
 | Discipline | Meditations, Enchiridion, Seneca's Dialogues — Standard Ebooks | Full text |
 | Stories | Chekhov, O. Henry — Standard Ebooks | Serialised in ~500-word parts (never split under ~1000 words); known non-fiction pieces excluded |
 | Business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | Link cards → Read later |
-| History & science | Wikipedia featured article of the day | Summary text, CC BY-SA |
+| History & science | The Story of Mankind (van Loon), The Travels of Ibn Battuta (selections, tr. Lee 1829), Wikipedia featured article of the day | Narrative books serialised like fiction; Wikipedia as summary text, CC BY-SA |
+| Puzzles | Amusements in Mathematics (Henry Dudeney) — Project Gutenberg | One puzzle per card, tap to reveal the book's own answer |
 
 ## Setup (GitHub Pages, free)
 
