@@ -12,8 +12,9 @@ A finite reading feed to replace scrolling. 12 cards per session, then done. Eve
 | Discipline | Meditations, Enchiridion, Seneca's Dialogues — Standard Ebooks | Full text |
 | Stories | Chekhov, O. Henry — Standard Ebooks | Serialised in ~500-word parts (never split under ~1000 words); known non-fiction pieces excluded |
 | Business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | Link cards → Read later |
-| History & science | The Story of Mankind (van Loon), The Travels of Ibn Battuta (selections, tr. Lee 1829), Wikipedia featured article of the day | Narrative books serialised like fiction; Wikipedia as summary text, CC BY-SA |
-| Puzzles | Amusements in Mathematics (Henry Dudeney) — Project Gutenberg | One puzzle per card, tap to reveal the book's own answer |
+| History | The Story of Mankind (van Loon), The Travels of Ibn Battuta (selections, tr. Lee 1829) | Narrative books serialised like fiction |
+| Puzzles | Amusements in Mathematics (Henry Dudeney) — Project Gutenberg | One puzzle per card, tap to reveal the book's own answer, then mark "Got it" / "Needed the answer" |
+| Curiosities | Wikipedia featured article of the day | Summary text, CC BY-SA — split out from History since it isn't always historical |
 
 ## Setup (GitHub Pages, free)
 
@@ -33,7 +34,7 @@ Edit `scripts/feeds.json`:
 "rss":     [{"url": "https://example.com/feed.xml", "name": "Site", "cat": "business"}]
 ```
 
-Categories: `business`, `training`, `history`. Check the Actions log after the first run: an unresolved handle is logged as `could not resolve`.
+Categories: `business`, `training`, `history`, `curio`. Check the Actions log after the first run: an unresolved handle is logged as `could not resolve`.
 
 ## Rebuilding the book cards
 
@@ -51,3 +52,4 @@ Splitting is rule-based: section headings, biography markers, paragraphs, ~110 w
 - More / Less on a card shifts that section's share of future sessions. Mix tab toggles sources and also sets text size.
 - A streak shows in the header once you've finished a full 12-card session; it resets if a day is skipped.
 - On a card you've scrolled to the end of, swipe up to advance (same as tapping Next).
+- Every card shows a `~N min` read estimate. Saved words can be marked "Know it" / "Still learning"; the list resurfaces unrated and still-learning words first.

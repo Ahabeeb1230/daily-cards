@@ -70,7 +70,7 @@ def wikipedia_featured(days=7):
         tfa = j.get("tfa")
         if not tfa: continue
         items.append({"t": tfa["titles"]["normalized"], "u": tfa["content_urls"]["mobile"]["page"], "src": "Wikipedia",
-                      "cat": "history", "d": d.isoformat(), "p": [p for p in tfa.get("extract", "").split("\n") if p.strip()],
+                      "cat": "curio", "d": d.isoformat(), "p": [p for p in tfa.get("extract", "").split("\n") if p.strip()],
                       "lic": "Text from Wikipedia, CC BY-SA 4.0"})
     return items
 

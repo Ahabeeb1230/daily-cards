@@ -97,12 +97,12 @@ footer .next{margin-left:auto;padding:0 26px;border-radius:12px;background:var(-
 <div class="sheet pad" id="sheet" hidden></div>
 <script>
 {
-const CAT={fawaid:{n:'Fawaid',c:'#1f6f5c',w:3},salaf:{n:'Salaf',c:'#8a4b2a',w:2},hadith:{n:'Hadith',c:'#2c5d8f',w:2},discipline:{n:'Discipline',c:'#3a3f47',w:2},stories:{n:'Stories',c:'#7a3e7a',w:2},history:{n:'History & science',c:'#a2702a',w:1},business:{n:'Business',c:'#b23a3a',w:1},training:{n:'Training',c:'#2f6b3a',w:1},puzzles:{n:'Puzzles',c:'#4a5fc1',w:1}};
+const CAT={fawaid:{n:'Fawaid',c:'#1f6f5c',w:3},salaf:{n:'Salaf',c:'#8a4b2a',w:2},hadith:{n:'Hadith',c:'#2c5d8f',w:2},discipline:{n:'Discipline',c:'#3a3f47',w:2},stories:{n:'Stories',c:'#7a3e7a',w:2},history:{n:'History',c:'#a2702a',w:1},business:{n:'Business',c:'#b23a3a',w:1},training:{n:'Training',c:'#2f6b3a',w:1},puzzles:{n:'Puzzles',c:'#4a5fc1',w:1},curio:{n:'Curiosities',c:'#c17a2e',w:1}};
 const PER=12,EXTRA=6;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=load();
-function load(){try{return Object.assign({pos:{},w:{},off:{},words:[],later:[],cards:[],seen:{},sess:null,fs:1,streak:{n:0,last:null}},JSON.parse(localStorage.getItem('dc')||'{}'))}catch(e){return{pos:{},w:{},off:{},words:[],later:[],cards:[],seen:{},sess:null,fs:1,streak:{n:0,last:null}}}}
+function load(){const d={pos:{},w:{},off:{},words:[],later:[],cards:[],seen:{},sess:null,fs:1,streak:{n:0,last:null},prate:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem('dc')||'{}'))}catch(e){return d}}
 function save(){try{localStorage.setItem('dc',JSON.stringify(S))}catch(e){}}
 let M=null,LINKS=[],shards={};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -145,6 +145,7 @@ function dots(){const s=S.sess;$('dots').innerHTML=view==='feed'&&s?s.items.map(
 function setCat(c){document.documentElement.style.setProperty('--cat',CAT[c]?.c||'#1f6f5c')}
 
 function arWords(p){return p.split(/(\s+)/).map(t=>/\s/.test(t)||!t?t:`<span>${esc(t)}</span>`).join('')}
+function readMins(c,src){const words=c.p.reduce((n,p)=>n+p.trim().split(/\s+/).filter(Boolean).length,0);return Math.max(1,Math.round(words/(src.lang==='ar'?90:200)))}
 
 async function render(){
   closeSheet();const main=$('main');main.scrollTop=0;renderStreak();
@@ -173,10 +174,10 @@ async function render(){
   main.innerHTML=`<article class="card pad">
    <div class="meta"><span class="tag">${esc(CAT[src.cat].n)}</span><span lang="${src.lang}">${esc(src.title)}</span><span lang="${src.lang}">${esc(src.author)}</span></div>
    <h2 lang="${src.lang}" dir="${ar?'rtl':'ltr'}">${esc(title)}</h2>
-   ${c.pn>1?`<div class="part">Part ${c.pi} of ${c.pn}${c.x&&c.pi===c.pn?' · excerpt ends':''}</div>`:''}
+   <div class="part">${c.pn>1?`Part ${c.pi} of ${c.pn}${c.x&&c.pi===c.pn?' · excerpt ends':''} · `:''}~${readMins(c,src)} min</div>
    <div class="body" lang="${src.lang}" dir="${ar?'rtl':'ltr'}">${c.p.map(p=>`<p>${ar?arWords(p):esc(p)}</p>`).join('')}</div>
    ${c.e?`<button class="tr-toggle" id="trToggle">Show English translation</button><div class="body tr-body" id="trBody" hidden lang="en"><p>${esc(c.e)}</p></div>`:''}
-   ${c.a?`<button class="tr-toggle" id="trToggle">Show answer</button><div class="body tr-body" id="trBody" hidden><p>${esc(c.a)}</p></div>`:''}
+   ${c.a?`<button class="tr-toggle" id="trToggle">Show answer</button><div class="body tr-body" id="trBody" hidden><p>${esc(c.a)}</p><div id="pcheck"></div></div>`:''}
    <button class="tr-toggle" id="saveCard">${S.cards.some(x=>x.sid===it.sid&&x.i===it.i)?'Saved':'Save card'}</button>
    <div class="src">${src.grade?`<span>${esc(src.grade)}</span>`:''}${c.r?`<span>${esc(c.r)}</span>`:''}<a href="${esc(c.u||src.url)}" target="_blank" rel="noopener">Source</a><span>${esc(src.src)}</span>${src.note?`<span>${esc(src.note)}</span>`:''}${src.etr?`<span>tr. ${esc(src.etr)}</span>`:''}</div>
   </article>`;
@@ -184,6 +185,16 @@ async function render(){
   const trLabel=c.a?'answer':'English translation';
   const trBtn=$('trToggle');if(trBtn)trBtn.onclick=()=>{const b=$('trBody');const show=b.hidden;b.hidden=!show;trBtn.textContent=(show?'Hide ':'Show ')+trLabel};
   $('saveCard').onclick=()=>{if(!S.cards.some(x=>x.sid===it.sid&&x.i===it.i)){S.cards.unshift({sid:it.sid,i:it.i,t:title,p:c.p,r:c.r,u:c.u||src.url,title:src.title,author:src.author,lang:src.lang,d:today()});save()}$('saveCard').textContent='Saved'};
+  if(c.a)renderPcheck(it.sid+':'+it.i);
+}
+
+function renderPcheck(key){
+  const v=S.prate[key];
+  const el=$('pcheck');if(!el)return;
+  if(v){el.innerHTML=`<p style="color:var(--mute);font-size:14px;margin-top:12px">Marked: ${v===1?'got it':'needed the answer'}</p>`;return}
+  el.innerHTML=`<div class="fontctl" style="margin-top:12px"><button id="pGot">Got it</button><button id="pMiss">Needed the answer</button></div>`;
+  $('pGot').onclick=()=>{S.prate[key]=1;save();renderPcheck(key)};
+  $('pMiss').onclick=()=>{S.prate[key]=-1;save();renderPcheck(key)};
 }
 
 function closeSheet(){$('sheet').hidden=true;document.querySelectorAll('span.sel').forEach(x=>x.classList.remove('sel'))}
@@ -210,15 +221,24 @@ $('nx').onclick=()=>{const s=S.sess;if(!s)return;const it=s.items[s.at];
 
 function renderSaved(){setCat(null);dots();$('hd').textContent='Saved';
   $('main').innerHTML=`<div class="list pad"><h2>Cards</h2>${S.cards.length?S.cards.map((x,i)=>`<div class="item" style="align-items:flex-start;flex-direction:column"><div class="grow" style="width:100%"><span lang="${x.lang}" dir="${x.lang==='ar'?'rtl':'ltr'}" style="font-weight:600;display:block;${x.lang==='ar'?'font-family:Amiri,serif;font-size:19px':''}">${esc(x.t)}</span><p lang="${x.lang}" dir="${x.lang==='ar'?'rtl':'ltr'}" style="margin:6px 0;${x.lang==='ar'?'font-family:Amiri,serif;font-size:18px':''}">${esc((x.p&&x.p[0]||'').slice(0,220))}${x.p&&x.p[0]&&x.p[0].length>220?'…':''}</p><small>${esc(x.title)} · ${esc(x.author)} · ${esc(x.d)}</small></div><div style="margin-top:6px"><a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a> <button data-c="${i}">Remove</button></div></div>`).join(''):'<p class="empty">Tap "Save card" on any card to keep it here.</p>'}
-  <h2>Words</h2>${S.words.length?S.words.map((x,i)=>`<div class="item"><div class="grow"><span class="ar" lang="ar">${esc(x.w)}</span><small>${esc(x.src)} · ${esc(x.d)}</small></div><a href="https://www.almaany.com/ar/dict/ar-ar/${encodeURIComponent(x.w.replace(/[\u064B-\u0652\u0670]/g,''))}/" target="_blank" rel="noopener">Look up</a><button data-w="${i}">Remove</button></div>`).join(''):'<p class="empty">Tap any Arabic word in a card to save it here.</p>'}
+  <h2>Words</h2>${S.words.length?[...S.words.keys()].sort((a,b)=>(S.words[a].conf||0)-(S.words[b].conf||0)||(S.words[a].rd||0)-(S.words[b].rd||0)).map(i=>{const x=S.words[i];return `<div class="item" style="align-items:flex-start;flex-direction:column"><div class="grow" style="width:100%"><span class="ar" lang="ar">${esc(x.w)}</span><small>${esc(x.src)} · saved ${esc(x.d)}${x.conf?` · ${x.conf===2?'known':'still learning'}`:''}</small></div><div style="margin-top:6px;display:flex;gap:14px;flex-wrap:wrap"><a href="https://www.almaany.com/ar/dict/ar-ar/${encodeURIComponent(x.w.replace(/[\u064B-\u0652\u0670]/g,''))}/" target="_blank" rel="noopener">Look up</a><button data-know="${i}">Know it</button><button data-shaky="${i}">Still learning</button><button data-w="${i}">Remove</button></div></div>`}).join(''):'<p class="empty">Tap any Arabic word in a card to save it here.</p>'}
   <h2>Read later</h2>${S.later.length?S.later.map((x,i)=>`<div class="item"><div class="grow"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;font-size:16px">${esc(x.t)}</a><small>${esc(x.src)}</small></div><button data-l="${i}">Done</button></div>`).join(''):'<p class="empty">Videos and articles you save from link cards land here.</p>'}</div>`;
-  $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){S.cards.splice(+b.dataset.c,1)}else if(b.dataset.w){S.words.splice(+b.dataset.w,1)}else if(b.dataset.l){S.later.splice(+b.dataset.l,1)}else return;save();renderSaved()}}
+  $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.c){S.cards.splice(+b.dataset.c,1)}
+    else if(b.dataset.know){S.words[+b.dataset.know].conf=2;S.words[+b.dataset.know].rd=Date.now()}
+    else if(b.dataset.shaky){S.words[+b.dataset.shaky].conf=1;S.words[+b.dataset.shaky].rd=Date.now()}
+    else if(b.dataset.w){S.words.splice(+b.dataset.w,1)}
+    else if(b.dataset.l){S.later.splice(+b.dataset.l,1)}
+    else return;save();renderSaved()}}
 
 function renderMix(){setCat(null);dots();$('hd').textContent='Mix';
   const linkCats=[...new Set(LINKS.map(l=>l.cat))];
   const byCat={};for(const s of M.sources)(byCat[s.cat]=byCat[s.cat]||[]).push(s);
   $('main').onclick=null;
-  $('main').innerHTML=`<div class="list pad mix"><h2>Text size</h2><div class="fontctl"><span>Aa</span><button id="fsDn" aria-label="Smaller text">A−</button><button id="fsUp" aria-label="Larger text">A+</button></div>${Object.entries(byCat).map(([c,ss])=>`<h2>${esc(CAT[c].n)}</h2><div class="bar" title="Weight"><i style="width:${Math.round(weight(c)/9*100)}%;background:${CAT[c].c}"></i></div>`+ss.map(s=>{const p=S.pos[s.id]||0;return `<div class="item"><label for="sw-${s.id}"><span lang="${s.lang}">${esc(s.title)}</span><small>${esc(s.author)} · ${p} of ${s.count} read</small></label><input type="checkbox" class="sw" id="sw-${s.id}" data-s="${s.id}" ${S.off[s.id]?'':'checked'}></div>`}).join('')).join('')}
+  $('main').innerHTML=`<div class="list pad mix"><h2>Text size</h2><div class="fontctl"><span>Aa</span><button id="fsDn" aria-label="Smaller text">A−</button><button id="fsUp" aria-label="Larger text">A+</button></div>${Object.entries(byCat).map(([c,ss])=>`<h2>${esc(CAT[c].n)}</h2><div class="bar" title="Weight"><i style="width:${Math.round(weight(c)/9*100)}%;background:${CAT[c].c}"></i></div>`+ss.map(s=>{const p=S.pos[s.id]||0;
+    let extra=`${p} of ${s.count} read`;
+    if(c==='puzzles'){const keys=Object.keys(S.prate).filter(k=>k.startsWith(s.id+':'));const got=keys.filter(k=>S.prate[k]===1).length;const miss=keys.filter(k=>S.prate[k]===-1).length;if(keys.length)extra+=` · ${got} solved, ${miss} needed the answer`}
+    return `<div class="item"><label for="sw-${s.id}"><span lang="${s.lang}">${esc(s.title)}</span><small>${esc(s.author)} · ${extra}</small></label><input type="checkbox" class="sw" id="sw-${s.id}" data-s="${s.id}" ${S.off[s.id]?'':'checked'}></div>`}).join('')).join('')}
   ${linkCats.length?`<h2>Links</h2>`+linkCats.map(c=>`<div class="item"><label for="sw-l-${c}">${esc(CAT[c]?.n||c)}<small>${LINKS.filter(l=>l.cat===c).length} in feed</small></label><input type="checkbox" class="sw" id="sw-l-${c}" data-s="links-${c}" ${S.off['links-'+c]?'':'checked'}></div>`).join(''):''}
   <p class="empty" style="margin-top:24px">“More” and “Less” on cards shift how often each section appears. Content built ${esc(M.built)}.</p></div>`;
   $('fsDn').onclick=()=>setFontScale((S.fs||1)-.1);$('fsUp').onclick=()=>setFontScale((S.fs||1)+.1);

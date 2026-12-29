@@ -14,6 +14,9 @@ Personal phone app (PWA) to replace mindless scrolling (Twitter, YouTube Shorts,
 - **Save card**: any text card (not links, which already have "Read later") can be bookmarked whole — title, paragraphs, source — via the same tap-to-reveal button pattern as the translation/answer toggle. Lives in Saved → Cards, alongside the existing saved words and read-later links.
 - **Text size**: A−/A+ in the Mix tab scales card body text (`--fs` CSS var, stored as `S.fs`, 0.85–1.3). Mix doubles as the settings screen (source toggles + weighting already lived there).
 - **Swipe to advance**: on a card already scrolled to its end, swiping up triggers the same action as tapping Next — doesn't fire on a mid-scroll swipe, so it can't skip a card the owner hasn't finished reading.
+- **Reading time**: shown on every card (`~N min`, word count ÷ 200wpm English / 90wpm Arabic), computed client-side in `render()`, no new data field needed.
+- **Puzzle self-check**: after revealing a puzzle's answer, "Got it" / "Needed the answer" records to `S.prate[sid:i]` (1 or -1); Mix shows a solved/needed-help count per puzzle source. Purely a self-report, not graded — there's nothing to grade against without AI.
+- **Saved-word review**: saved words carry `conf` (0 new, 1 still learning, 2 know it) and `rd` (last-reviewed timestamp), set by "Know it"/"Still learning" buttons in Saved → Words. The list re-sorts least-confident-and-longest-unreviewed first, so saving a word and never opening Saved again still surfaces it for review ahead of ones already marked known.
 
 ## Layout
 ```
@@ -40,7 +43,7 @@ Arabic cards (any `lang: "ar"` source) already support tap-a-word → save it or
 `{"t","u","src","cat","d"(date),"x"(description)}`; Wikipedia items also carry `"p"` (paragraphs) and `"lic"`.
 
 ## Categories (CAT in index.html: name, colour, base weight)
-fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · business 1 · training 1 · puzzles 1
+fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · business 1 · training 1 · puzzles 1 · curio 1
 
 ## Current sources
 | id | Category | Source | Upstream |
@@ -56,7 +59,7 @@ fawaid 3 · salaf 2 · hadith 2 · discipline 2 · stories 2 · history 1 · bus
 | ibnbattuta | history | The Travels of Ibn Battuta (selections), tr. Samuel Lee 1829 | franpritchett.com transcription of Lee's public-domain translation; abridged selections only, not the complete travels; bracketed place-name glosses are the transcriber's |
 | dudeney | puzzles | Amusements in Mathematics, Henry Dudeney | Project Gutenberg #16713 (public domain); each card is one puzzle with its own real answer (field `"a"`) from the book's own solutions section; puzzles needing a diagram/figure are excluded (text-only cards) |
 | links | business | Alex Hormozi, School of Hard Knocks (YouTube, Shorts filtered out) | feeds.json |
-| links | history | Wikipedia featured article of the day | Wikimedia feed API, CC BY-SA |
+| links | curio | Wikipedia featured article of the day | Wikimedia feed API, CC BY-SA (not always historical — e.g. a species or a video game — so it's kept out of the `history` category, which is reserved for the narrative history books) |
 
 Approved Islamic whitelist (can be added when an open text is found): Sifat as-Safwah (Ibn al-Jawzi), al-Bidayah wan-Nihayah (Ibn Kathir), Jami' al-Ulum wal-Hikam (Ibn Rajab), Riyad as-Salihin (an-Nawawi), Tafsir as-Sa'di, Qur'an.
 
