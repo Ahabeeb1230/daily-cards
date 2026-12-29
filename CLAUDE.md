@@ -9,6 +9,12 @@ Personal phone app (PWA) to replace mindless scrolling (Twitter, YouTube Shorts,
 - **Finite by design**: 12 cards per session, then a "That's the set" screen. Optional "+6 more". Never an endless feed.
 - Owner reads Arabic at an intermediate level: Arabic texts stay in the original Arabic (tap a word → save it / look it up).
 
+## App mechanics (added after looking at comparable scroll-replacement/card apps)
+- **Streak**: a day counts once a full 12-card session is finished (the "That's the set" screen), tracked in `S.streak:{n,last}` (localStorage key `dc`). Shown in the header when ≥1 and the streak isn't stale (`streakDisplay()` in index.html). Breaks if a day is skipped — no grace period, no notifications (static PWA, no backend to schedule them).
+- **Save card**: any text card (not links, which already have "Read later") can be bookmarked whole — title, paragraphs, source — via the same tap-to-reveal button pattern as the translation/answer toggle. Lives in Saved → Cards, alongside the existing saved words and read-later links.
+- **Text size**: A−/A+ in the Mix tab scales card body text (`--fs` CSS var, stored as `S.fs`, 0.85–1.3). Mix doubles as the settings screen (source toggles + weighting already lived there).
+- **Swipe to advance**: on a card already scrolled to its end, swiping up triggers the same action as tapping Next — doesn't fire on a mid-scroll swipe, so it can't skip a card the owner hasn't finished reading.
+
 ## Layout
 ```
 app/                    static PWA, served by GitHub Pages

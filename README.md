@@ -46,6 +46,8 @@ Splitting is rule-based: section headings, biography markers, paragraphs, ~110 w
 
 ## Notes
 
-- Progress, saved words and read-later live in the phone browser's local storage. Clearing site data resets them.
-- Tap any Arabic word: save it or look it up on Almaany / Wiktionary.
-- More / Less on a card shifts that section's share of future sessions. Mix tab toggles sources.
+- Progress, saved words, saved cards and read-later live in the phone browser's local storage. Clearing site data resets them.
+- Tap any Arabic word: save it or look it up on Almaany / Wiktionary. Tap "Save card" to keep the whole card (any language) in Saved → Cards.
+- More / Less on a card shifts that section's share of future sessions. Mix tab toggles sources and also sets text size.
+- A streak shows in the header once you've finished a full 12-card session; it resets if a day is skipped.
+- On a card you've scrolled to the end of, swipe up to advance (same as tapping Next).
